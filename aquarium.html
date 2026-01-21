@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultimate Romantic Aquarium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: linear-gradient(135deg, #0a0612 0%, #1a0a20 30%, #0d1a25 70%, #050a10 100%);
+            font-family: 'Georgia', serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Tank Frame */
+        .tank-frame {
+            position: relative;
+            padding: 6px;
+            background: linear-gradient(160deg, #1a1a1a 0%, #0d0d0d 50%, #1a1a1a 100%);
+            border-radius: 8px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.8),
+                0 0 80px rgba(80, 40, 60, 0.15);
+            width: 96vw;
+            max-width: 1100px;
+        }
+
+        .tank-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 65%;
+            background: linear-gradient(180deg, 
+                rgba(15, 60, 80, 0.95) 0%, 
+                rgba(10, 45, 65, 0.97) 25%,
+                rgba(8, 35, 55, 0.98) 50%,
+                rgba(5, 25, 40, 1) 75%,
+                rgba(3, 18, 28, 1) 100%);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: background 2s ease;
+        }
+
+        .tank-inner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Ripple effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            animation: rippleExpand 0.8s ease-out forwards;
+            pointer-events: none;
+            z-index: 500;
+        }
+
+        @keyframes rippleExpand {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 60px; height: 60px; opacity: 0; margin-left: -30px; margin-top: -30px; }
+        }
+
+        /* Water surface */
+        .water-surface {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1.5%;
+            background: linear-gradient(180deg,
+                rgba(180, 220, 255, 0.4) 0%,
+                rgba(100, 180, 220, 0.2) 50%,
+                transparent 100%);
+            z-index: 65;
+        }
+
+        /* Light Rays */
+        .light-rays {
+            position: absolute;
+            top: -10%;
+            left: -5%;
+            width: 120%;
+            height: 50%;
+            background: 
+                linear-gradient(105deg, transparent 0%, transparent 20%, 
+                    rgba(255, 220, 180, 0.02) 20%, rgba(255, 220, 180, 0.02) 21%, 
+                    transparent 21%, transparent 35%,
+                    rgba(255, 200, 150, 0.015) 35%, rgba(255, 200, 150, 0.015) 36%,
+                    transparent 36%, transparent 55%,
+                    rgba(255, 180, 140, 0.02) 55%, rgba(255, 180, 140, 0.02) 56.5%,
+                    transparent 56.5%, transparent 75%,
+                    rgba(255, 210, 170, 0.015) 75%, rgba(255, 210, 170, 0.015) 76%,
+                    transparent 76%);
+            animation: lightRaysMove 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes lightRaysMove {
+            0%, 100% { transform: skewX(-2deg) translateX(-2%); opacity: 0.8; }
+            50% { transform: skewX(-4deg) translateX(2%); opacity: 1; }
+        }
+
+        /* Glass Effects */
+        .glass-reflection {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg,
+                rgba(255, 255, 255, 0.03) 0%,
+                transparent 40%);
+            pointer-events: none;
+            z-index: 400;
+        }
+
+        /* Lighting overlay */
+        .lighting-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200;
+            transition: background 2s ease;
+        }
+
+        /* Storm overlay */
+        .storm-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 210;
+            opacity: 0;
+            background: rgba(255, 255, 255, 0.3);
+            transition: opacity 0.1s;
+        }
+
+        .storm-overlay.flash {
+            opacity: 1;
+        }
+
+        /* Sand */
+        .sand {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 16%;
+            background: linear-gradient(180deg, 
+                #c4b59a 0%, 
+                #b8a88c 15%,
+                #a99878 40%,
+                #8c7a5e 70%,
+                #6b5c48 100%);
+            z-index: 10;
+        }
+
+        /* Aerator */
+        .aerator {
+            position: absolute;
+            bottom: 14.5%;
+            left: 10%;
+            width: 5%;
+            min-width: 25px;
+            aspect-ratio: 2/1;
+            background: linear-gradient(180deg, #555 0%, #333 50%, #222 100%);
+            border-radius: 50%;
+            box-shadow: 3px 5px 15px rgba(0,0,0,0.4);
+            z-index: 15;
+        }
+
+        /* Plants */
+        .plant-container {
+            position: absolute;
+            bottom: 14%;
+            z-index: 20;
+        }
+
+        .plant-leaf {
+            position: absolute;
+            background: linear-gradient(0deg, 
+                #1e4d25 0%, 
+                #2d6b35 40%,
+                #3a7d42 60%,
+                #2d6b35 100%);
+            border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+            transform-origin: bottom center;
+            animation: leafSway 4s ease-in-out infinite;
+        }
+
+        @keyframes leafSway {
+            0%, 100% { transform: rotate(-7deg); }
+            50% { transform: rotate(7deg); }
+        }
+
+        /* Rocks */
+        .rock {
+            position: absolute;
+            bottom: 14%;
+            border-radius: 45%;
+            box-shadow: 
+                inset -5px -5px 15px rgba(0,0,0,0.5),
+                3px 5px 15px rgba(0,0,0,0.4);
+            z-index: 12;
+        }
+
+        /* Treasure Chest */
+        .treasure-chest {
+            position: absolute;
+            bottom: 15%;
+            right: 15%;
+            z-index: 25;
+        }
+
+        .chest-base {
+            width: 50px;
+            height: 26px;
+            background: linear-gradient(180deg, 
+                #6b4423 0%, #5a3a1e 30%, #4a2f18 60%, #3d2614 100%);
+            border-radius: 4px;
+            border: 2px solid #2a1a0e;
+            box-shadow: 3px 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .chest-base::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 7px;
+            background: linear-gradient(180deg, #d4af37 0%, #b8960c 50%, #8b7500 100%);
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+        }
+
+        .chest-lid {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 50px;
+            height: 16px;
+            background: linear-gradient(180deg, 
+                #7d5029 0%, #6b4423 50%, #5a3a1e 100%);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            border: 2px solid #2a1a0e;
+            border-bottom: none;
+            transform-origin: bottom left;
+            transition: transform 2s ease;
+        }
+
+        .chest-lid.open {
+            transform: rotate(-110deg);
+        }
+
+        .chest-glow {
+            position: absolute;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 35px;
+            background: radial-gradient(ellipse, 
+                rgba(255, 215, 100, 0.9) 0%,
+                rgba(255, 180, 50, 0.4) 50%,
+                transparent 70%);
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            pointer-events: none;
+        }
+
+        .chest-lid.open ~ .chest-glow {
+            opacity: 1;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.2); }
+        }
+
+        /* Bubbles */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%,
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(255, 255, 255, 0.4) 20%,
+                rgba(200, 230, 255, 0.2) 40%,
+                transparent 70%);
+            box-shadow: inset -2px -2px 4px rgba(255, 255, 255, 0.4);
+            animation: bubbleRise linear forwards;
+            pointer-events: none;
+            z-index: 80;
+        }
+
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            50% { transform: translateY(-45vh) translateX(10px); opacity: 0.6; }
+            100% { transform: translateY(-85vh) translateX(-5px); opacity: 0; }
+        }
+
+        /* Particles */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 250, 240, 0.6);
+            pointer-events: none;
+            z-index: 60;
+            animation: dustFloat 18s linear infinite;
+        }
+
+        @keyframes dustFloat {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-80vh) translateX(50px); opacity: 0; }
+        }
+
+        /* Hearts */
+        .heart {
+            position: absolute;
+            pointer-events: none;
+            z-index: 70;
+            animation: heartFloat 6s ease-in-out forwards;
+        }
+
+        @keyframes heartFloat {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; transform: scale(1); }
+            100% { transform: translateY(-100px) scale(0.3); opacity: 0; }
+        }
+
+        /* Petals */
+        .petal {
+            position: absolute;
+            width: 10px;
+            height: 12px;
+            background: radial-gradient(ellipse at 30% 30%,
+                #ff9999 0%, #ff6666 50%, #cc4444 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            pointer-events: none;
+            z-index: 65;
+            animation: petalFall 10s linear forwards;
+        }
+
+        @keyframes petalFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(100vh) rotate(720deg) translateX(100px); opacity: 0; }
+        }
+
+        /* Firefly */
+        .firefly {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 75;
+            animation: fireflyGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes fireflyGlow {
+            0%, 100% { box-shadow: 0 0 5px 3px currentColor; opacity: 0.3; }
+            50% { box-shadow: 0 0 15px 8px currentColor; opacity: 1; }
+        }
+
+        /* Rain */
+        .raindrop {
+            position: absolute;
+            top: 0;
+            width: 2px;
+            height: 12px;
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                rgba(200, 220, 255, 0.7) 100%);
+            pointer-events: none;
+            z-index: 100;
+            animation: rainFall 0.4s linear forwards;
+        }
+
+        @keyframes rainFall {
+            0% { transform: translateY(-15px); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(25px); opacity: 0; }
+        }
+
+        /* Food */
+        .food {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #8B4513 0%, #654321 100%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Fish */
+        .fish {
+            position: absolute;
+            pointer-events: none;
+            z-index: 40;
+            will-change: transform, left, top;
+        }
+
+        .fish-body {
+            filter: drop-shadow(2px 3px 6px rgba(0,0,0,0.3));
+        }
+
+        /* Jellyfish */
+        .jellyfish {
+            position: absolute;
+            pointer-events: none;
+            z-index: 35;
+        }
+
+        .jelly-bell {
+            width: 30px;
+            height: 22px;
+            border-radius: 50% 50% 40% 40%;
+            position: relative;
+            box-shadow: 0 0 15px rgba(255, 150, 200, 0.4);
+            animation: jellyPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes jellyPulse {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.9); }
+        }
+
+        .jelly-tentacle {
+            position: absolute;
+            top: 100%;
+            width: 2px;
+            height: 25px;
+            background: linear-gradient(180deg,
+                rgba(255, 150, 200, 0.6) 0%,
+                rgba(200, 100, 150, 0.1) 100%);
+            border-radius: 2px;
+            animation: tentacleWave 1.5s ease-in-out infinite;
+            transform-origin: top center;
+        }
+
+        @keyframes tentacleWave {
+            0%, 100% { transform: rotate(-12deg); }
+            50% { transform: rotate(12deg); }
+        }
+
+        /* UI Panel */
+        .info-panel {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 12px;
+            z-index: 500;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 11px;
+        }
+
+        .info-panel h3 {
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: rgba(255, 200, 150, 0.95);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+            gap: 12px;
+        }
+
+        .info-label { opacity: 0.6; }
+        .info-value { color: rgba(150, 220, 255, 0.95); }
+
+        /* Time Display */
+        .time-display {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 12px;
+            z-index: 500;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 6px 10px;
+            border-radius: 15px;
+        }
+
+        .time-icon {
+            font-size: 18px;
+        }
+
+        /* Controls */
+        .controls {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            z-index: 600;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Georgia', serif;
+            font-size: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.95);
+        }
+
+        .btn.active {
+            background: rgba(255, 180, 150, 0.3);
+            border-color: rgba(255, 180, 150, 0.5);
+        }
+
+        /* Mood Panel */
+        .mood-panel {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            z-index: 600;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mood-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .mood-btn:active {
+            transform: scale(0.9);
+        }
+
+        .mood-btn.active {
+            border-color: rgba(255, 200, 150, 0.7);
+            box-shadow: 0 0 12px rgba(255, 200, 150, 0.4);
+        }
+
+        .mood-natural { background: linear-gradient(135deg, #1a4a6b, #0d3048); }
+        .mood-romantic { background: linear-gradient(135deg, #6b1a4a, #480d30); }
+        .mood-night { background: linear-gradient(135deg, #1a1a4a, #0d0d30); }
+        .mood-storm { background: linear-gradient(135deg, #3a3a5a, #252540); }
+        .mood-sunset { background: linear-gradient(135deg, #8b4a1a, #5a300d); }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .tank-frame {
+                padding: 4px;
+            }
+
+            .info-panel {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            .info-panel h3 {
+                font-size: 11px;
+                margin-bottom: 4px;
+            }
+
+            .time-display {
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+
+            .time-icon {
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 8px 10px;
+                font-size: 10px;
+            }
+
+            .mood-panel {
+                right: 5px;
+            }
+
+            .mood-btn {
+                width: 30px;
+                height: 30px;
+                font-size: 13px;
+            }
+
+            .chest-base {
+                width: 35px;
+                height: 18px;
+            }
+
+            .chest-lid {
+                width: 35px;
+                height: 12px;
+                bottom: 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .info-panel {
+                display: none;
+            }
+
+            .btn {
+                padding: 7px 8px;
+                font-size: 9px;
+            }
+        }
+
+        /* Landscape phone */
+        @media (max-height: 450px) and (orientation: landscape) {
+            .tank-container {
+                padding-bottom: 55%;
+            }
+
+            .info-panel {
+                display: none;
+            }
+
+            .controls {
+                bottom: 5px;
+            }
+
+            .btn {
+                padding: 6px 8px;
+                font-size: 9px;
+            }
+
+            .mood-btn {
+                width: 26px;
+                height: 26px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tank-frame">
+        <div class="tank-container" id="tankContainer">
+            <div class="tank-inner" id="tank">
+                <!-- Effects -->
+                <div class="water-surface"></div>
+                <div class="light-rays" id="lightRays"></div>
+                <div class="lighting-overlay" id="lightingOverlay"></div>
+                <div class="storm-overlay" id="stormOverlay"></div>
+                <div class="glass-reflection"></div>
+                
+                <!-- Environment -->
+                <div class="sand"></div>
+                <div class="aerator" id="aerator"></div>
+                
+                <!-- Treasure Chest -->
+                <div class="treasure-chest">
+                    <div class="chest-lid" id="chestLid"></div>
+                    <div class="chest-base"></div>
+                    <div class="chest-glow"></div>
+                </div>
+                
+                <!-- UI -->
+                <div class="info-panel">
+                    <h3>🐠 Aquarium</h3>
+                    <div class="info-row">
+                        <span class="info-label">Fish</span>
+                        <span class="info-value" id="fishCount">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Mood</span>
+                        <span class="info-value" id="moodDisplay">Peaceful</span>
+                    </div>
+                </div>
+                
+                <div class="time-display">
+                    <span class="time-icon" id="timeIcon">☀️</span>
+                    <span id="timeText">Day</span>
+                </div>
+                
+                <div class="controls" id="controls">
+                    <button class="btn active" id="btnGentle">🌊 Gentle</button>
+                    <button class="btn" id="btnLively">💨 Lively</button>
+                    <button class="btn" id="btnFeed">🍞 Feed</button>
+                    <button class="btn" id="btnAddFish">🐠 Add Fish</button>
+                    <button class="btn" id="btnJelly">🎐 Jelly</button>
+                    <button class="btn" id="btnRomance">💕 Romance</button>
+                    <button class="btn" id="btnStorm">⛈️ Storm</button>
+                </div>
+                
+                <div class="mood-panel" id="moodPanel">
+                    <div class="mood-btn mood-natural active" data-mood="natural">🌿</div>
+                    <div class="mood-btn mood-romantic" data-mood="romantic">🌹</div>
+                    <div class="mood-btn mood-sunset" data-mood="sunset">🌅</div>
+                    <div class="mood-btn mood-night" data-mood="night">🌙</div>
+                    <div class="mood-btn mood-storm" data-mood="storm">⛈️</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get elements
+        const tank = document.getElementById('tank');
+        const tankContainer = document.getElementById('tankContainer');
+        const lightingOverlay = document.getElementById('lightingOverlay');
+        const lightRays = document.getElementById('lightRays');
+        const stormOverlay = document.getElementById('stormOverlay');
+        const timeIcon = document.getElementById('timeIcon');
+        const timeText = document.getElementById('timeText');
+        const chestLid = document.getElementById('chestLid');
+        const aerator = document.getElementById('aerator');
+
+        // State
+        let speedMultiplier = 1;
+        let currentMood = 'natural';
+        let romanticMode = false;
+        let stormMode = false;
+        let tankRect = tank.getBoundingClientRect();
+
+        // Update tank dimensions
+        function updateTankRect() {
+            tankRect = tank.getBoundingClientRect();
+        }
+        window.addEventListener('resize', updateTankRect);
+        updateTankRect();
+
+        // Fish species
+        const fishSpecies = [
+            { name: 'Betta', colors: ['#8B1538', '#C41E3A', '#FF6B8A'], size: 1 },
+            { name: 'Koi', colors: ['#FFFFFF', '#E85D04', '#FFE4C4'], size: 1.2 },
+            { name: 'Goldfish', colors: ['#FF8C00', '#FFB347', '#FFE4B5'], size: 0.9 },
+            { name: 'Neon', colors: ['#00FFFF', '#4A90A4', '#FF4444'], size: 0.5 },
+            { name: 'Clown', colors: ['#FF6347', '#FFFFFF', '#FF7F50'], size: 0.7 },
+            { name: 'Discus', colors: ['#1E90FF', '#FFD700', '#4682B4'], size: 1.1 }
+        ];
+
+        // Create fish SVG
+        function createFishSVG(species, id) {
+            const baseSize = Math.min(tankRect.width * 0.06, 60);
+            const size = baseSize * species.size;
+            const w = size;
+            const h = size * 0.6;
+            const c = species.colors;
+            
+            return `
+                <svg width="${w}" height="${h}" viewBox="0 0 100 60">
+                    <defs>
+                        <linearGradient id="body${id}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="${c[0]}"/>
+                            <stop offset="100%" stop-color="${c[1]}"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M 20,30 Q 5,15 0,20 Q -3,30 0,40 Q 5,45 20,30 Z" fill="${c[1]}" opacity="0.8">
+                        <animateTransform attributeName="transform" type="rotate" values="-8 18 30; 8 18 30; -8 18 30" dur="0.35s" repeatCount="indefinite"/>
+                    </path>
+                    <ellipse cx="55" cy="30" rx="35" ry="20" fill="url(#body${id})"/>
+                    <ellipse cx="55" cy="30" rx="35" ry="20" fill="rgba(255,255,255,0.15)"/>
+                    <circle cx="78" cy="26" r="5" fill="#222"/>
+                    <circle cx="79" cy="25" r="2" fill="rgba(255,255,255,0.9)"/>
+                    <path d="M 45,12 Q 55,5 60,15" fill="${c[2]}" opacity="0.7"/>
+                </svg>
+            `;
+        }
+
+        // Fish class
+        class Fish {
+            constructor(species, id) {
+                this.species = species;
+                this.id = id;
+                this.x = 0.15 + Math.random() * 0.6;
+                this.y = 0.15 + Math.random() * 0.5;
+                this.targetX = this.x;
+                this.targetY = this.y;
+                this.speed = (0.0015 + Math.random() * 0.002) / species.size;
+                this.direction = Math.random() > 0.5 ? 1 : -1;
+                this.moveTimer = 0;
+                this.moveInterval = 100 + Math.random() * 200;
+                this.element = this.createElement();
+            }
+
+            createElement() {
+                const el = document.createElement('div');
+                el.className = 'fish';
+                el.innerHTML = `<div class="fish-body">${createFishSVG(this.species, this.id)}</div>`;
+                tank.appendChild(el);
+                return el;
+            }
+
+            setNewTarget() {
+                this.targetX = 0.1 + Math.random() * 0.7;
+                this.targetY = 0.12 + Math.random() * 0.55;
+                this.moveInterval = 150 + Math.random() * 250;
+                this.moveTimer = 0;
+            }
+
+            update() {
+                this.moveTimer++;
+                if (this.moveTimer > this.moveInterval) {
+                    this.setNewTarget();
+                }
+
+                const dx = this.targetX - this.x;
+                const dy = this.targetY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > 0.01) {
+                    const currentSpeed = this.speed * speedMultiplier;
+                    this.x += (dx / dist) * currentSpeed;
+                    this.y += (dy / dist) * currentSpeed;
+                    if (Math.abs(dx) > 0.005) {
+                        this.direction = dx > 0 ? 1 : -1;
+                    }
+                }
+
+                // Clamp position
+                this.x = Math.max(0.05, Math.min(0.88, this.x));
+                this.y = Math.max(0.08, Math.min(0.7, this.y));
+
+                // Update DOM
+                this.element.style.left = (this.x * 100) + '%';
+                this.element.style.top = (this.y * 100) + '%';
+                this.element.style.transform = `scaleX(${this.direction})`;
+            }
+
+            remove() {
+                this.element.remove();
+            }
+        }
+
+        // Arrays
+        const fishes = [];
+        const jellyfishes = [];
+        let creatureId = 0;
+
+        // Update fish count display
+        function updateFishCount() {
+            document.getElementById('fishCount').textContent = fishes.length;
+        }
+
+        // Add fish
+        function addFish() {
+            if (fishes.length >= 15) return;
+            const species = fishSpecies[Math.floor(Math.random() * fishSpecies.length)];
+            const fish = new Fish(species, creatureId++);
+            fishes.push(fish);
+            updateFishCount();
+        }
+
+        // Add jellyfish
+        function addJellyfish() {
+            if (jellyfishes.length >= 3) return;
+            
+            const jelly = document.createElement('div');
+            jelly.className = 'jellyfish';
+            
+            const hue = 280 + Math.random() * 60;
+            jelly.innerHTML = `
+                <div class="jelly-bell" style="background: radial-gradient(ellipse at 50% 30%, 
+                    hsla(${hue}, 70%, 70%, 0.75), 
+                    hsla(${hue}, 60%, 50%, 0.5), 
+                    hsla(${hue}, 50%, 40%, 0.3));">
+                    <div class="jelly-tentacle" style="left: 3px;"></div>
+                    <div class="jelly-tentacle" style="left: 9px; animation-delay: 0.2s;"></div>
+                    <div class="jelly-tentacle" style="left: 15px; animation-delay: 0.4s;"></div>
+                    <div class="jelly-tentacle" style="left: 21px; animation-delay: 0.6s;"></div>
+                </div>
+            `;
+            
+            let x = 20 + Math.random() * 50;
+            let y = 15 + Math.random() * 30;
+            let dx = (Math.random() - 0.5) * 0.08;
+            let dy = (Math.random() - 0.5) * 0.06;
+            
+            jelly.style.left = x + '%';
+            jelly.style.top = y + '%';
+            tank.appendChild(jelly);
+            jellyfishes.push(jelly);
+            
+            function moveJelly() {
+                x += dx * speedMultiplier;
+                y += dy * speedMultiplier;
+                
+                if (x < 10 || x > 80) dx *= -1;
+                if (y < 10 || y > 45) dy *= -1;
+                
+                if (Math.random() < 0.01) {
+                    dx += (Math.random() - 0.5) * 0.02;
+                    dy += (Math.random() - 0.5) * 0.02;
+                    dx = Math.max(-0.12, Math.min(0.12, dx));
+                    dy = Math.max(-0.08, Math.min(0.08, dy));
+                }
+                
+                jelly.style.left = x + '%';
+                jelly.style.top = y + '%';
+                
+                requestAnimationFrame(moveJelly);
+            }
+            moveJelly();
+        }
+
+        // Feed fish
+        function feedFish() {
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    const food = document.createElement('div');
+                    food.className = 'food';
+                    const startX = 25 + Math.random() * 50;
+                    food.style.left = startX + '%';
+                    food.style.top = '5%';
+                    tank.appendChild(food);
+                    
+                    let foodY = 5;
+                    const sinkFood = () => {
+                        foodY += 0.15 * speedMultiplier;
+                        food.style.top = foodY + '%';
+                        
+                        if (foodY < 80) {
+                            requestAnimationFrame(sinkFood);
+                        } else {
+                            food.remove();
+                        }
+                    };
+                    sinkFood();
+                    
+                    // Make fish chase food
+                    fishes.forEach(fish => {
+                        if (Math.random() < 0.6) {
+                            fish.targetX = startX / 100;
+                            fish.targetY = 0.7;
+                        }
+                    });
+                    
+                    setTimeout(() => {
+                        if (food.parentNode) food.remove();
+                    }, 8000);
+                }, i * 200);
+            }
+        }
+
+        // Create bubbles
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = 4 + Math.random() * 12;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            
+            const aeratorRect = aerator.getBoundingClientRect();
+            const tankRectNow = tank.getBoundingClientRect();
+            const aeratorX = ((aeratorRect.left - tankRectNow.left + aeratorRect.width / 2) / tankRectNow.width) * 100;
+            
+            bubble.style.left = (aeratorX - 1 + Math.random() * 2) + '%';
+            bubble.style.bottom = '16%';
+            bubble.style.animationDuration = (3 + Math.random() * 3) + 's';
+            
+            tank.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 7000);
+        }
+
+        // Create particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = 2 + Math.random() * 2;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 95 + '%';
+            particle.style.bottom = (16 + Math.random() * 15) + '%';
+            particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+            tank.appendChild(particle);
+            setTimeout(() => particle.remove(), 26000);
+        }
+
+        // Create heart
+        function createHeart() {
+            if (!romanticMode) return;
+            
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.style.left = (10 + Math.random() * 75) + '%';
+            heart.style.top = (40 + Math.random() * 30) + '%';
+            heart.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(255, 100, 150, 0.8)">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>`;
+            tank.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+
+        // Create petal
+        function createPetal() {
+            if (!romanticMode) return;
+            
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.top = '-5%';
+            petal.style.animationDuration = (8 + Math.random() * 5) + 's';
+            tank.appendChild(petal);
+            setTimeout(() => petal.remove(), 14000);
+        }
+
+        // Create firefly
+        function createFirefly() {
+            if (currentMood !== 'night') return;
+            
+            const firefly = document.createElement('div');
+            firefly.className = 'firefly';
+            
+            let x = 10 + Math.random() * 75;
+            let y = 15 + Math.random() * 50;
+            let dx = (Math.random() - 0.5) * 0.1;
+            let dy = (Math.random() - 0.5) * 0.1;
+            
+            const hue = 50 + Math.random() * 70;
+            firefly.style.background = `hsl(${hue}, 100%, 65%)`;
+            firefly.style.color = `hsl(${hue}, 100%, 65%)`;
+            firefly.style.left = x + '%';
+            firefly.style.top = y + '%';
+            
+            tank.appendChild(firefly);
+            
+            const moveFirefly = () => {
+                if (currentMood !== 'night') {
+                    firefly.remove();
+                    return;
+                }
+                
+                x += dx;
+                y += dy;
+                
+                if (x < 5 || x > 90) dx *= -1;
+                if (y < 10 || y > 65) dy *= -1;
+                
+                if (Math.random() < 0.02) {
+                    dx = (Math.random() - 0.5) * 0.1;
+                    dy = (Math.random() - 0.5) * 0.1;
+                }
+                
+                firefly.style.left = x + '%';
+                firefly.style.top = y + '%';
+                
+                requestAnimationFrame(moveFirefly);
+            };
+            moveFirefly();
+            
+            setTimeout(() => firefly.remove(), 15000);
+        }
+
+        // Set mood
+        function setMood(mood) {
+            currentMood = mood;
+            
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mood === mood);
+            });
+            
+            document.getElementById('moodDisplay').textContent = mood.charAt(0).toUpperCase() + mood.slice(1);
+            
+            switch (mood) {
+                case 'natural':
+                    lightingOverlay.style.background = 'transparent';
+                    tankContainer.style.background = 'linear-gradient(180deg, rgba(15, 60, 80, 0.95) 0%, rgba(10, 45, 65, 0.97) 25%, rgba(8, 35, 55, 0.98) 50%, rgba(5, 25, 40, 1) 75%, rgba(3, 18, 28, 1) 100%)';
+                    lightRays.style.opacity = '1';
+                    timeIcon.textContent = '☀️';
+                    timeText.textContent = 'Day';
+                    romanticMode = false;
+                    break;
+                    
+                case 'romantic':
+                    lightingOverlay.style.background = 'linear-gradient(180deg, rgba(80, 30, 50, 0.25) 0%, rgba(50, 15, 35, 0.15) 100%)';
+                    tankContainer.style.background = 'linear-gradient(180deg, rgba(45, 30, 55, 0.95) 0%, rgba(35, 20, 45, 0.97) 50%, rgba(20, 10, 28, 1) 100%)';
+                    lightRays.style.opacity = '0.4';
+                    timeIcon.textContent = '💕';
+                    timeText.textContent = 'Love';
+                    romanticMode = true;
+                    break;
+                    
+                case 'sunset':
+                    lightingOverlay.style.background = 'linear-gradient(180deg, rgba(100, 50, 25, 0.2) 0%, rgba(70, 35, 15, 0.12) 100%)';
+                    tankContainer.style.background = 'linear-gradient(180deg, rgba(65, 45, 35, 0.95) 0%, rgba(45, 30, 25, 0.97) 50%, rgba(22, 15, 12, 1) 100%)';
+                    lightRays.style.opacity = '0.7';
+                    timeIcon.textContent = '🌅';
+                    timeText.textContent = 'Sunset';
+                    romanticMode = false;
+                    break;
+                    
+                case 'night':
+                    lightingOverlay.style.background = 'rgba(8, 8, 25, 0.5)';
+                    tankContainer.style.background = 'linear-gradient(180deg, rgba(8, 12, 30, 0.98) 0%, rgba(5, 8, 22, 1) 50%, rgba(2, 4, 12, 1) 100%)';
+                    lightRays.style.opacity = '0.12';
+                    timeIcon.textContent = '🌙';
+                    timeText.textContent = 'Night';
+                    romanticMode = false;
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(createFirefly, i * 400);
+                    }
+                    break;
+                    
+                case 'storm':
+                    lightingOverlay.style.background = 'rgba(20, 25, 35, 0.35)';
+                    tankContainer.style.background = 'linear-gradient(180deg, rgba(25, 28, 40, 0.98) 0%, rgba(15, 18, 28, 1) 50%, rgba(8, 10, 18, 1) 100%)';
+                    lightRays.style.opacity = '0.25';
+                    timeIcon.textContent = '⛈️';
+                    timeText.textContent = 'Storm';
+                    romanticMode = false;
+                    break;
+            }
+        }
+
+        // Trigger storm
+        function triggerStorm() {
+            stormMode = true;
+            setMood('storm');
+            
+            let flashCount = 0;
+            const flash = () => {
+                if (flashCount >= 4 || !stormMode) return;
+                
+                stormOverlay.classList.add('flash');
+                setTimeout(() => stormOverlay.classList.remove('flash'), 80);
+                
+                if (Math.random() < 0.5) {
+                    setTimeout(() => {
+                        stormOverlay.classList.add('flash');
+                        setTimeout(() => stormOverlay.classList.remove('flash'), 40);
+                    }, 120);
+                }
+                
+                flashCount++;
+                setTimeout(flash, 1500 + Math.random() * 3000);
+            };
+            flash();
+            
+            // Rain
+            const rainInterval = setInterval(() => {
+                if (!stormMode) {
+                    clearInterval(rainInterval);
+                    return;
+                }
+                for (let i = 0; i < 3; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'raindrop';
+                    drop.style.left = Math.random() * 100 + '%';
+                    tank.appendChild(drop);
+                    setTimeout(() => drop.remove(), 400);
+                }
+            }, 60);
+            
+            setTimeout(() => {
+                stormMode = false;
+                setMood('natural');
+            }, 12000);
+        }
+
+        // Toggle romantic
+        function toggleRomantic() {
+            romanticMode = !romanticMode;
+            setMood(romanticMode ? 'romantic' : 'natural');
+        }
+
+        // Set speed
+        function setSpeed(s) {
+            speedMultiplier = s;
+            document.getElementById('btnGentle').classList.toggle('active', s === 1);
+            document.getElementById('btnLively').classList.toggle('active', s === 2);
+        }
+
+        // Create plants
+        function createPlants() {
+            const plantPositions = [6, 22, 62, 80, 92];
+            
+            plantPositions.forEach((pos, pi) => {
+                const container = document.createElement('div');
+                container.className = 'plant-container';
+                container.style.left = pos + '%';
+                
+                const leafCount = 4 + Math.floor(Math.random() * 4);
+                for (let i = 0; i < leafCount; i++) {
+                    const leaf = document.createElement('div');
+                    leaf.className = 'plant-leaf';
+                    const height = 8 + Math.random() * 14;
+                    const width = 1.2 + Math.random() * 0.6;
+                    const hue = 100 + Math.random() * 40;
+                    leaf.style.height = height + '%';
+                    leaf.style.width = width + '%';
+                    leaf.style.left = ((i - leafCount/2) * 1.2) + '%';
+                    leaf.style.background = `linear-gradient(0deg, hsl(${hue}, 50%, 18%) 0%, hsl(${hue}, 55%, 32%) 50%, hsl(${hue}, 45%, 25%) 100%)`;
+                    leaf.style.animationDelay = (i * 0.12 + pi * 0.1) + 's';
+                    leaf.style.animationDuration = (3.5 + Math.random() * 1.5) + 's';
+                    container.appendChild(leaf);
+                }
+                tank.appendChild(container);
+            });
+        }
+
+        // Create rocks
+        function createRocks() {
+            const rocks = [
+                { x: 32, w: 5, h: 5.5 },
+                { x: 38, w: 3.5, h: 4 },
+                { x: 52, w: 4.5, h: 5 },
+                { x: 70, w: 4, h: 4.2 }
+            ];
+            
+            rocks.forEach(r => {
+                const rock = document.createElement('div');
+                rock.className = 'rock';
+                rock.style.left = r.x + '%';
+                rock.style.width = r.w + '%';
+                rock.style.height = r.h + '%';
+                rock.style.background = 'linear-gradient(145deg, #6a6a6a 0%, #4a4a4a 40%, #2a2a2a 100%)';
+                tank.appendChild(rock);
+            });
+        }
+
+        // Chest animation
+        let chestTimer = 0;
+        function updateChest() {
+            chestTimer++;
+            if (chestTimer > 300) {
+                chestLid.classList.toggle('open');
+                chestTimer = 0;
+            }
+        }
+
+        // Create ripple
+        function createRipple(x, y) {
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            tank.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+        }
+
+        // Main animation loop
+        function animate() {
+            fishes.forEach(fish => fish.update());
+            updateChest();
+            requestAnimationFrame(animate);
+        }
+
+        // Effect loops
+        function startEffectLoops() {
+            // Bubbles
+            setInterval(() => {
+                createBubble();
+            }, 200 + Math.random() * 200);
+            
+            // Particles
+            setInterval(() => {
+                createParticle();
+            }, 400 + Math.random() * 400);
+            
+            // Romantic effects
+            setInterval(() => {
+                if (romanticMode) {
+                    createHeart();
+                    createPetal();
+                }
+            }, 700);
+            
+            // Fireflies
+            setInterval(() => {
+                if (currentMood === 'night') {
+                    createFirefly();
+                }
+            }, 2500);
+        }
+
+        // Event listeners - using proper touch/click handling
+        function addButtonListener(id, callback) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                callback();
+            });
+            
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                callback();
+            });
+        }
+
+        // Setup button listeners
+        addButtonListener('btnGentle', () => setSpeed(1));
+        addButtonListener('btnLively', () => setSpeed(2));
+        addButtonListener('btnFeed', feedFish);
+        addButtonListener('btnAddFish', addFish);
+        addButtonListener('btnJelly', addJellyfish);
+        addButtonListener('btnRomance', toggleRomantic);
+        addButtonListener('btnStorm', triggerStorm);
+
+        // Mood buttons
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            const handleMood = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const mood = btn.dataset.mood;
+                if (mood) setMood(mood);
+            };
+            btn.addEventListener('click', handleMood);
+            btn.addEventListener('touchend', handleMood);
+        });
+
+        // Tank ripple effect
+        tank.addEventListener('click', (e) => {
+            if (e.target.closest('.btn') || e.target.closest('.mood-btn') || 
+                e.target.closest('.info-panel') || e.target.closest('.time-display') ||
+                e.target.closest('.controls') || e.target.closest('.mood-panel')) {
+                return;
+            }
+            const rect = tank.getBoundingClientRect();
+            createRipple(e.clientX - rect.left, e.clientY - rect.top);
+        });
+
+        tank.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.btn') || e.target.closest('.mood-btn') || 
+                e.target.closest('.info-panel') || e.target.closest('.time-display') ||
+                e.target.closest('.controls') || e.target.closest('.mood-panel')) {
+                return;
+            }
+            const touch = e.touches[0];
+            const rect = tank.getBoundingClientRect();
+            createRipple(touch.clientX - rect.left, touch.clientY - rect.top);
+        }, { passive: true });
+
+        // Initialize
+        function init() {
+            updateTankRect();
+            createPlants();
+            createRocks();
+            
+            // Add initial fish
+            for (let i = 0; i < 6; i++) {
+                addFish();
+            }
+            
+            // Initial particles
+            for (let i = 0; i < 10; i++) {
+                setTimeout(createParticle, i * 150);
+            }
+            
+            startEffectLoops();
+            animate();
+            
+            console.log('Aquarium initialized!');
+        }
+
+        // Start when DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
